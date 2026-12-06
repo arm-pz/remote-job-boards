@@ -171,9 +171,31 @@ class Scam(unittest.TestCase):
     def test_domain_with_extras_amber(self):
         self.assertIn("domain-has-extras", flags("Apply: https://acme-careers.net/apply", company="Acme"))
 
-    def test_punycode(self):
-        pass
+    def test_punycode_red(self):
+        self.assertIn("punycode-domain", flags("See https://xn--acme-9ua.com/jobs", company="Acme"))
+
+    def test_shortener_amber(self):
+        self.assertIn("short-link", flags("Apply here https://bit.ly/abc123"))
+
+    def test_no_company_skips_domain_match(self):
+        self.assertEqual(flags("Apply at https://random-site.io/jobs"), set())
+
+    def test_cli_exit_codes(self):
+        s = os.path.join(HERE, "listing_check.py")
+        red = subprocess.run([sys.executable, s], input="Pay the registration fee.", capture_output=True, text=True)
+        self.assertEqual(red.returncode, 2)
+        self.assertIn("WALK AWAY", red.stdout)
+        clean = subprocess.run([sys.executable, s], input="Backend engineer, apply on our site.", capture_output=True, text=True)
+        self.assertEqual(clean.returncode, 0)
+        empty = subprocess.run([sys.executable, s], input="", capture_output=True, text=True)
+        self.assertEqual(empty.returncode, 1)
+
+    def test_json_output(self):
+        s = os.path.join(HERE, "listing_check.py")
+        r = subprocess.run([sys.executable, s, "--json"], input="Urgent, use Telegram", capture_output=True, text=True)
+        d = json.loads(r.stdout)
+        self.assertEqual(d["verdict"], "VERIFY FIRST")
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(verbosity=1)
