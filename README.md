@@ -6,6 +6,8 @@ An agent skill for remote job hunters: it turns your role, region and pay model 
 npx skills add arm-pz/remote-job-boards
 ```
 
+Also on ClawHub: https://clawhub.ai/arm-pz/skills/remote-job-boards
+
 Or copy this folder into your agent's skills directory (`~/.claude/skills/`, `.agents/skills/`, `.cursor/skills/`). It needs `python3` (standard library only) for the picker and the scam checker.
 
 Check it loaded: the skill `remote-job-boards` appears in your agent's skill list.
